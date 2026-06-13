@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Login | AI Placement Risk Portal{% endblock %}
+
+{% block content %}
+<div style="max-width: 450px; margin: 40px auto;">
+    <div class="card">
+        <h2 class="form-title">Welcome Back</h2>
+        <p class="form-subtitle">Log in to view placement predictions and portfolio risks</p>
+        
+        <form action="/login" method="POST">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <div style="position: relative;">
+                    <i class="fa-solid fa-user" style="position: absolute; left: 14px; top: 15px; color: var(--text-secondary);"></i>
+                    <input type="text" id="username" name="username" class="form-control" style="padding-left: 40px;" placeholder="Enter your username" required>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="password">Password</label>
+                <div style="position: relative;">
+                    <i class="fa-solid fa-lock" style="position: absolute; left: 14px; top: 15px; color: var(--text-secondary);"></i>
+                    <input type="password" id="password" name="password" class="form-control" style="padding-left: 40px;" placeholder="Enter your password" required>
+                </div>
+            </div>
+            
+            <button type="submit" class="btn-submit">
+                <i class="fa-solid fa-right-to-bracket"></i> Log In
+            </button>
+        </form>
+        
+        <div class="form-footer">
+            Don't have an account? <a href="/register">Create one now</a>
+        </div>
+    </div>
+    
+    <div style="text-align: center; margin-top: 20px; font-size: 0.85rem; color: var(--text-secondary);">
+        <p>Demo accounts:</p>
+        <p style="margin-top: 5px;">Student: <strong>student1</strong> / password: <strong>password123</strong></p>
+        <p>Lender: <strong>lender1</strong> / password: <strong>password123</strong></p>
+    </div>
+</div>
+{% endblock %}

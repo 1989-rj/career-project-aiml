@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Register | AI Placement Risk Portal{% endblock %}
+
+{% block content %}
+<div style="max-width: 450px; margin: 40px auto;">
+    <div class="card">
+        <h2 class="form-title">Create Account</h2>
+        <p class="form-subtitle">Register to check career success markers and manage education loan risks</p>
+        
+        <form action="/register" method="POST">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <div style="position: relative;">
+                    <i class="fa-solid fa-user" style="position: absolute; left: 14px; top: 15px; color: var(--text-secondary);"></i>
+                    <input type="text" id="username" name="username" class="form-control" style="padding-left: 40px;" placeholder="Create a username" required minlength="3">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="password">Password</label>
+                <div style="position: relative;">
+                    <i class="fa-solid fa-lock" style="position: absolute; left: 14px; top: 15px; color: var(--text-secondary);"></i>
+                    <input type="password" id="password" name="password" class="form-control" style="padding-left: 40px;" placeholder="Create a password" required minlength="6">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="role">Account Role</label>
+                <div style="position: relative;">
+                    <i class="fa-solid fa-users" style="position: absolute; left: 14px; top: 15px; color: var(--text-secondary);"></i>
+                    <select id="role" name="role" class="form-control" style="padding-left: 40px; appearance: none; -webkit-appearance: none;" required>
+                        <option value="student">Student (Assess Your Career Success)</option>
+                        <option value="lender">Lender (Monitor Employability & Portfolio Risk)</option>
+                    </select>
+                    <i class="fa-solid fa-chevron-down" style="position: absolute; right: 14px; top: 18px; color: var(--text-secondary); pointer-events: none;"></i>
+                </div>
+            </div>
+            
+            <button type="submit" class="btn-submit">
+                <i class="fa-solid fa-user-plus"></i> Create Account
+            </button>
+        </form>
+        
+        <div class="form-footer">
+            Already have an account? <a href="/login">Log in here</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

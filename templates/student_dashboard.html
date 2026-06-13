@@ -1,0 +1,241 @@
+{% extends "base.html" %}
+
+{% block title %}Student Dashboard | AI Placement Risk Portal{% endblock %}
+
+{% block content %}
+<div class="dashboard-grid">
+    <!-- Left Column: Current Profile & Predictions -->
+    <div>
+        {% if profile %}
+        <!-- Overall Summary Card -->
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px;">
+                <div>
+                    <span class="badge badge-{{ profile.risk_label.lower() }}" style="font-size: 0.9rem; padding: 6px 16px;">
+                        {{ profile.risk_label }} Risk Profile
+                    </span>
+                    <h2 style="font-size: 2.2rem; font-weight: 800; margin-top: 10px;">{{ profile.course }}</h2>
+                    <p style="color: var(--text-secondary);"><i class="fa-solid fa-location-dot"></i> Target Region: {{ profile.region }} | CGPA: {{ profile.cgpa }}</p>
+                </div>
+                <div style="text-align: right;">
+                    <p style="font-size: 0.85rem; color: var(--text-secondary);">Last Assessed</p>
+                    <p style="font-weight: 600;">{{ profile.created_at }}</p>
+                </div>
+            </div>
+
+            <!-- Risk AI Explanation Box -->
+            <div style="background: rgba(255, 255, 255, 0.03); border-left: 4px solid {% if profile.risk_label == 'Low' %}var(--success-color){% elif profile.risk_label == 'Medium' %}var(--warning-color){% else %}var(--danger-color){% endif %}; padding: 15px 20px; border-radius: 0 10px 10px 0; margin-bottom: 30px;">
+                <h4 style="font-size: 0.95rem; font-weight: 800; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.05em;">AI Risk Analysis Summary</h4>
+                <p style="font-size: 0.95rem; line-height: 1.5; color: var(--text-primary);">
+                    "{{ profile.risk_drivers }}"
+                </p>
+            </div>
+
+            <!-- Timeline Indicators -->
+            <h3 style="font-size: 1.2rem; font-weight: 800; margin-bottom: 10px; border-bottom: 1px solid var(--card-border); padding-bottom: 8px;">Placement Likelihood Timeline</h3>
+            <div class="timeline">
+                <div class="timeline-step {% if profile.prob_placed_3m > 0.5 %}likely{% else %}active{% endif %}">
+                    <div class="timeline-circle">3M</div>
+                    <div class="timeline-title">3 Months</div>
+                    <div class="timeline-desc">{{ (profile.prob_placed_3m * 100) | round | int }}% Probable</div>
+                </div>
+                <div class="timeline-step {% if profile.prob_placed_6m > 0.5 %}likely{% else %}active{% endif %}">
+                    <div class="timeline-circle">6M</div>
+                    <div class="timeline-title">6 Months</div>
+                    <div class="timeline-desc">{{ (profile.prob_placed_6m * 100) | round | int }}% Probable</div>
+                </div>
+                <div class="timeline-step {% if profile.prob_placed_12m > 0.5 %}likely{% else %}active{% endif %}">
+                    <div class="timeline-circle">12M</div>
+                    <div class="timeline-title">12 Months</div>
+                    <div class="timeline-desc">{{ (profile.prob_placed_12m * 100) | round | int }}% Probable</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Salary and Metrics Detail -->
+        <div class="stat-grid">
+            <div class="stat-card" style="border-top: 4px solid var(--primary-color);">
+                <span class="label">Expected Starting Salary</span>
+                {% if profile.salary_low > 0 %}
+                <span class="value" style="background: var(--primary-grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                    ₹{{ "{:,}".format(profile.salary_low) }} - ₹{{ "{:,}".format(profile.salary_high) }}
+                </span>
+                <span class="desc">Per Annum (INR)</span>
+                {% else %}
+                <span class="value" style="color: var(--danger-color);">Delayed</span>
+                <span class="desc">High placement delay risk affects starting salary.</span>
+                {% endif %}
+            </div>
+
+            <div class="stat-card" style="border-top: 4px solid var(--success-color);">
+                <span class="label">Employability Score</span>
+                <span class="value" style="color: var(--success-color);">{{ (profile.employability_score * 100) | round(1) }}%</span>
+                <span class="desc">Composite placement score</span>
+            </div>
+        </div>
+
+        <!-- Next Best Actions -->
+        <div class="card">
+            <h3 style="font-size: 1.3rem; font-weight: 800; margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
+                <i class="fa-solid fa-list-check" style="color: var(--primary-color);"></i> Suggested Interventions
+            </h3>
+            
+            <ul class="action-list">
+                {% for action in actions %}
+                <li class="action-item">
+                    <span class="action-priority priority-{{ action.priority.lower() }}">
+                        {{ action.priority }}
+                    </span>
+                    <div class="action-content">
+                        <div class="action-title">{{ action.action }}</div>
+                        <div class="action-impact"><i class="fa-solid fa-arrow-trend-up"></i> Expected Impact: {{ action.impact }}</div>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <!-- History Table -->
+        <div class="card">
+            <h3 style="font-size: 1.3rem; font-weight: 800; margin-bottom: 15px;"><i class="fa-solid fa-history"></i> Assessment History</h3>
+            {% if history|length > 1 %}
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>CGPA</th>
+                            <th>Internships</th>
+                            <th>Risk Score</th>
+                            <th>Risk Label</th>
+                            <th>Expected Salary</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for h in history %}
+                        <tr>
+                            <td>{{ h.created_at }}</td>
+                            <td>{{ h.cgpa }}</td>
+                            <td>{{ h.internship_count }}</td>
+                            <td>{{ (h.risk_score * 100) | round }}%</td>
+                            <td>
+                                <span class="badge badge-{{ h.risk_label.lower() }}">{{ h.risk_label }}</span>
+                            </td>
+                            <td>
+                                {% if h.salary_low > 0 %}
+                                ₹{{ "{:,}".format(h.salary_low) }} - ₹{{ "{:,}".format(h.salary_high) }}
+                                {% else %}
+                                Not Placed
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p style="color: var(--text-secondary); font-size: 0.9rem;">No previous assessments recorded. Retake the test when you update your credentials to log improvements.</p>
+            {% endif %}
+        </div>
+
+        {% else %}
+        <!-- No Assessment Card -->
+        <div class="card" style="text-align: center; padding: 60px 40px;">
+            <i class="fa-solid fa-user-clock" style="font-size: 4rem; color: var(--text-secondary); margin-bottom: 20px;"></i>
+            <h2 style="font-size: 1.8rem; font-weight: 800; margin-bottom: 10px;">No Assessment Completed Yet</h2>
+            <p style="color: var(--text-secondary); max-width: 500px; margin: 0 auto 30px;">
+                Complete your career success profile to receive instant forecasts on placement timelines, expected salary brackets, and personalized career recommendations.
+            </p>
+            <a href="/profile/new" class="btn-hero btn-hero-primary" style="display: inline-block;">
+                <i class="fa-solid fa-play"></i> Start Assessment
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Right Column: Gauge & Info Cards -->
+    <div>
+        {% if profile %}
+        <!-- Risk Gauge Card -->
+        <div class="card" style="text-align: center;">
+            <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 20px;">Career Placement Risk Index</h3>
+            
+            <div style="position: relative; width: 100%; max-width: 220px; margin: 0 auto 15px;">
+                <canvas id="riskGauge" width="220" height="220"></canvas>
+                <div style="position: absolute; top: 55%; left: 50%; transform: translate(-50%, -50%); text-align: center;">
+                    <span style="font-size: 2.2rem; font-weight: 800;">{{ (profile.risk_score * 100) | round | int }}%</span>
+                    <p style="font-size: 0.8rem; color: var(--text-secondary); text-transform: uppercase; font-weight: 700; letter-spacing: 0.05em;">Risk Score</p>
+                </div>
+            </div>
+            
+            <p style="font-size: 0.9rem; color: var(--text-secondary); margin-top: 10px;">
+                Your risk index represents delays in repayment capacity. A score below 35% is considered Low.
+            </p>
+            
+            <div style="margin-top: 25px; display: flex; justify-content: center; gap: 15px;">
+                <a href="/profile/new" class="btn-nav-action" style="padding: 10px 20px;">
+                    <i class="fa-solid fa-arrows-rotate"></i> Retake Test
+                </a>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- FAQ/Info Card -->
+        <div class="card">
+            <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 15px;"><i class="fa-solid fa-circle-question" style="color: var(--primary-color);"></i> How this helps lenders?</h3>
+            <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 12px; line-height: 1.5;">
+                EduLoan uses machine learning to identify students likely to struggle with placement. By sharing these analytics with placement cells, lenders can support borrowers with targeted skill development.
+            </p>
+            <p style="font-size: 0.9rem; color: var(--text-secondary); line-height: 1.5;">
+                Borrowers who improve their academic, project, or certification counts will see their risk labels transition automatically in real-time.
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if profile %}
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const ctx = document.getElementById('riskGauge').getContext('2d');
+        const riskVal = {{ profile.risk_score }};
+        const riskPercent = Math.round(riskVal * 100);
+        
+        let color = '#10b981'; // green
+        if (riskVal >= 0.55) {
+            color = '#ef4444'; // red
+        } else if (riskVal >= 0.35) {
+            color = '#f59e0b'; // orange
+        }
+
+        const data = {
+            datasets: [{
+                data: [riskPercent, 100 - riskPercent],
+                backgroundColor: [color, 'rgba(255,255,255,0.05)'],
+                borderWidth: 0,
+                circumference: 270,
+                rotation: 225,
+                cutout: '80%',
+                borderRadius: 10
+            }]
+        };
+
+        const config = {
+            type: 'doughnut',
+            data: data,
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: { enabled: false }
+                }
+            }
+        };
+
+        new Chart(ctx, config);
+    });
+</script>
+{% endif %}
+{% endblock %}

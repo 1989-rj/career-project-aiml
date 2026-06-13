@@ -1,0 +1,11 @@
+pandas
+numpy
+scikit-learn
+flask
+faker
+xgboost
+shap
+reportlab
+google-generativeai
+python-dotenv
+

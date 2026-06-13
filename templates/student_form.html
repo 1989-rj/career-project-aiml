@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+
+{% block title %}New Placement Risk Assessment | AI Placement Risk Portal{% endblock %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 0 auto;">
+    <div class="card">
+        <h2 class="form-title"><i class="fa-solid fa-chart-line" style="color: var(--primary-color);"></i> Placement Risk Assessment</h2>
+        <p class="form-subtitle">Enter your academic, college, and job application metrics to forecast placement timeline, expected salary, and risk profiles.</p>
+        
+        <!-- Step Indicators -->
+        <div class="step-indicator">
+            <div class="step-dot active" id="dot-1">
+                <div class="num">1</div> Academic Profile
+            </div>
+            <div class="step-dot" id="dot-2">
+                <div class="num">2</div> College & Region
+            </div>
+            <div class="step-dot" id="dot-3">
+                <div class="num">3</div> Job Search Activity
+            </div>
+        </div>
+        
+        <form action="/profile/new" method="POST" id="assessment-form">
+            <!-- STEP 1: ACADEMIC PROFILE -->
+            <div class="form-step active" id="step-1">
+                <h3 style="margin-bottom: 20px; font-weight: 700; border-bottom: 1px solid var(--card-border); padding-bottom: 8px;">1. Academic Profile</h3>
+                
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="course">Course / Specialization</label>
+                        <select id="course" name="course" class="form-control" required>
+                            <option value="" disabled selected>Select your course</option>
+                            {% for course in courses %}
+                            <option value="{{ course }}">{{ course }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="cgpa">Cumulative GPA (CGPA)</label>
+                        <input type="number" step="0.01" min="4.0" max="10.0" id="cgpa" name="cgpa" class="form-control" placeholder="CGPA (4.0 - 10.0)" required>
+                        <span class="info-tip">Based on a 10-point scale</span>
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="internship_count">Number of Internships Completed</label>
+                        <input type="number" min="0" max="4" id="internship_count" name="internship_count" class="form-control" value="0" required>
+                        <span class="info-tip">Completed professional internships (0 - 4)</span>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="certifications">Skill Certifications</label>
+                        <input type="number" min="0" max="5" id="certifications" name="certifications" class="form-control" value="0" required>
+                        <span class="info-tip">Industry-recognized credentials (AWS, Google, CFA, etc.)</span>
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="projects">Major Projects</label>
+                        <input type="number" min="0" max="5" id="projects" name="projects" class="form-control" value="1" required>
+                        <span class="info-tip">Key academic or personal projects listed on your resume</span>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="aptitude_score">Technical Aptitude Score (%)</label>
+                        <input type="number" min="20" max="100" id="aptitude_score" name="aptitude_score" class="form-control" value="65" required>
+                        <span class="info-tip">Mock assessment or placement cell test score (20 - 100)</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="soft_skill_rating">Soft Skill & Communication Rating</label>
+                    <input type="number" step="0.1" min="1.0" max="5.0" id="soft_skill_rating" name="soft_skill_rating" class="form-control" value="3.5" required>
+                    <span class="info-tip">Rating on scale of 1.0 (Novice) to 5.0 (Excellent)</span>
+                </div>
+            </div>
+
+            <!-- STEP 2: COLLEGE & REGION -->
+            <div class="form-step" id="step-2">
+                <h3 style="margin-bottom: 20px; font-weight: 700; border-bottom: 1px solid var(--card-border); padding-bottom: 8px;">2. College & Region Details</h3>
+                
+                <div class="form-group">
+                    <label for="institute_tier">Institute Tier / Category</label>
+                    <select id="institute_tier" name="institute_tier" class="form-control" required>
+                        <option value="" disabled selected>Select Institute Tier</option>
+                        <option value="Tier 1">Tier 1 (IITs, IIMs, NITs, Top Universities)</option>
+                        <option value="Tier 2">Tier 2 (State-level colleges, accredited private universities)</option>
+                        <option value="Tier 3">Tier 3 (Affiliated local colleges, non-accredited colleges)</option>
+                    </select>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="region">Target Region for Job Search</label>
+                        <select id="region" name="region" class="form-control" required>
+                            <option value="" disabled selected>Select Region</option>
+                            {% for region in regions %}
+                            <option value="{{ region }}">{{ region }}</option>
+                            {% endfor %}
+                        </select>
+                        <span class="info-tip">Primary regional job market</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="year_of_graduation">Year of Graduation</label>
+                        <select id="year_of_graduation" name="year_of_graduation" class="form-control" required>
+                            <option value="2026" selected>2026</option>
+                            <option value="2025">2025</option>
+                            <option value="2024">2024</option>
+                            <option value="2023">2023</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 3: JOB HUNT ACTIVITY -->
+            <div class="form-step" id="step-3">
+                <h3 style="margin-bottom: 20px; font-weight: 700; border-bottom: 1px solid var(--card-border); padding-bottom: 8px;">3. Job Portal Activity & Behavior</h3>
+                <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 20px;">
+                    Provide real-time behavioral signals to refine your placement likelihood. Leave defaults if you haven't started your job search yet.
+                </p>
+                
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="applications_sent">Total Job Applications Sent</label>
+                        <input type="number" min="0" max="200" id="applications_sent" name="applications_sent" class="form-control" value="10" required>
+                        <span class="info-tip">Number of resumes submitted</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="interviews_attended">Interviews / Assessments Attended</label>
+                        <input type="number" min="0" max="50" id="interviews_attended" name="interviews_attended" class="form-control" value="2" required>
+                        <span class="info-tip">Interview rounds or shortlists</span>
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="resume_updates">Resume Version / Updates Count</label>
+                        <input type="number" min="0" max="20" id="resume_updates" name="resume_updates" class="form-control" value="1" required>
+                        <span class="info-tip">Number of times resume was revised</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="portal_activity_score">Job Portal Activity Score (0.0 - 1.0)</label>
+                        <input type="number" step="0.01" min="0.0" max="1.0" id="portal_activity_score" name="portal_activity_score" class="form-control" value="0.40" required>
+                        <span class="info-tip">Estimated engagement score on portals like LinkedIn/Indeed</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation Buttons -->
+            <div class="form-navigation">
+                <button type="button" class="btn-nav" id="btn-prev" style="display: none;" onclick="changeStep(-1)">
+                    <i class="fa-solid fa-chevron-left"></i> Previous
+                </button>
+                <div style="flex-grow: 1;"></div>
+                <button type="button" class="btn-nav btn-next" id="btn-next" onclick="changeStep(1)">
+                    Next <i class="fa-solid fa-chevron-right"></i>
+                </button>
+                <button type="submit" class="btn-nav btn-next" id="btn-submit" style="display: none; background: var(--success-grad);">
+                    <i class="fa-solid fa-bullseye"></i> Compute Risk Profile
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let currentStep = 1;
+    const totalSteps = 3;
+
+    function changeStep(direction) {
+        // Validation check before moving forward
+        if (direction === 1) {
+            const currentFormStep = document.getElementById(`step-${currentStep}`);
+            const inputs = currentFormStep.querySelectorAll('input[required], select[required]');
+            let valid = true;
+            inputs.forEach(input => {
+                if (!input.checkValidity()) {
+                    input.reportValidity();
+                    valid = false;
+                }
+            });
+            if (!valid) return;
+        }
+
+        // Hide current step
+        document.getElementById(`step-${currentStep}`).classList.remove('active');
+        document.getElementById(`dot-${currentStep}`).classList.remove('active');
+
+        // Update step index
+        currentStep += direction;
+
+        // Show new step
+        document.getElementById(`step-${currentStep}`).classList.add('active');
+        document.getElementById(`dot-${currentStep}`).classList.add('active');
+
+        // Manage button visibility
+        document.getElementById('btn-prev').style.display = currentStep === 1 ? 'none' : 'block';
+        
+        if (currentStep === totalSteps) {
+            document.getElementById('btn-next').style.display = 'none';
+            document.getElementById('btn-submit').style.display = 'block';
+        } else {
+            document.getElementById('btn-next').style.display = 'block';
+            document.getElementById('btn-submit').style.display = 'none';
+        }
+    }
+</script>
+{% endblock %}

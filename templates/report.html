@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}AI Career Report | EduLoan AI{% endblock %}
+
+{% block head %}
+<style>
+    .report-container {
+        max-width: 900px;
+        margin: 0 auto;
+    }
+    
+    .report-body {
+        line-height: 1.7;
+        font-size: 1.05rem;
+        color: var(--text-primary);
+    }
+    
+    .report-body h1, .report-body h2, .report-body h3 {
+        color: var(--text-primary);
+        font-weight: 800;
+        margin-top: 30px;
+        margin-bottom: 12px;
+        border-bottom: 1px solid var(--card-border);
+        padding-bottom: 8px;
+    }
+    
+    .report-body h1 { font-size: 1.8rem; }
+    .report-body h2 { font-size: 1.5rem; }
+    .report-body h3 { font-size: 1.25rem; }
+    
+    .report-body p {
+        margin-bottom: 15px;
+    }
+    
+    .report-body ul, .report-body ol {
+        margin-bottom: 20px;
+        padding-left: 20px;
+    }
+    
+    .report-body li {
+        margin-bottom: 8px;
+    }
+    
+    .report-body strong {
+        color: var(--primary-color);
+        font-weight: 700;
+    }
+    
+    .action-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="report-container">
+    <!-- Action Bar -->
+    <div class="action-header">
+        <div>
+            <h1 style="font-size: 2rem; font-weight: 800;"><i class="fa-solid fa-file-invoice-dollar" style="color: var(--primary-color);"></i> Placement Success Report</h1>
+            <p style="color: var(--text-secondary);">Student ID Assessment Reference: #{{ profile_id }}</p>
+        </div>
+        <div style="display: flex; gap: 12px;">
+            <a href="/download-report/{{ profile_id }}" class="btn-nav-action" style="background: var(--success-grad); box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);">
+                <i class="fa-solid fa-file-pdf"></i> Download PDF Report
+            </a>
+            <a href="/predict" class="btn-nav-action" style="background: rgba(255,255,255,0.05); border: 1px solid var(--card-border);">
+                <i class="fa-solid fa-arrow-left"></i> Start Over
+            </a>
+        </div>
+    </div>
+
+    <!-- Summary Box -->
+    <div class="card" style="padding: 20px 30px; margin-bottom: 30px; background: rgba(99, 102, 241, 0.05); border-color: rgba(99, 102, 241, 0.2);">
+        <div class="stat-grid" style="margin: 0; gap: 20px;">
+            <div>
+                <span class="label" style="font-size: 0.75rem;">Placement Likelihood</span>
+                <span class="value" style="font-size: 1.5rem; color: var(--primary-color);">{{ prediction.placement_probability }}%</span>
+            </div>
+            <div>
+                <span class="label" style="font-size: 0.75rem;">Expected Salary</span>
+                <span class="value" style="font-size: 1.5rem; color: var(--success-color);">
+                    {% if prediction.predicted_salary > 0 %}
+                        {{ prediction.predicted_salary }} LPA
+                    {% else %}
+                        Delayed
+                    {% endif %}
+                </span>
+            </div>
+            <div>
+                <span class="label" style="font-size: 0.75rem;">Repayment Risk Status</span>
+                <span class="value" style="font-size: 1.5rem; color: {% if prediction.risk_level == 'Low' %}var(--success-color){% elif prediction.risk_level == 'Medium' %}var(--warning-color){% else %}var(--danger-color){% endif %};">
+                    {{ prediction.risk_level }} Risk
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Report Body -->
+    <div class="card">
+        <div class="report-body">
+            {{ html_report | safe }}
+        </div>
+    </div>
+
+    <!-- Quick Footer Actions -->
+    <div style="text-align: center; margin-top: 30px; margin-bottom: 50px;">
+        <a href="/download-report/{{ profile_id }}" class="btn-submit" style="display: inline-block; max-width: 280px;">
+            <i class="fa-solid fa-file-pdf"></i> Save Report as PDF
+        </a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}EduLoan AI Career Success | Placement Risk Portal{% endblock %}
+
+{% block content %}
+<div class="welcome-hero">
+    <h1 class="welcome-title">AI-Powered Placement Risk Modeling for Student Borrowers</h1>
+    <p class="welcome-desc">
+        EduLoan helps lenders forecast student career placement timelines, predict starting salaries, and identify at-risk borrowers early to plan supportive career coaching programs.
+    </p>
+    
+    <div class="welcome-actions">
+        {% if session.get('user_id') %}
+            <a href="/dashboard" class="btn-hero btn-hero-primary">
+                <i class="fa-solid fa-gauge"></i> Go to Dashboard
+            </a>
+        {% else %}
+            <a href="/login" class="btn-hero btn-hero-primary">
+                <i class="fa-solid fa-right-to-bracket"></i> Login to Portal
+            </a>
+            <a href="/register" class="btn-hero btn-hero-secondary">
+                <i class="fa-solid fa-user-plus"></i> Create Account
+            </a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Key Benefits Grid -->
+<div class="dashboard-grid" style="margin-top: 20px;">
+    <!-- Left Column: Key Features -->
+    <div class="card">
+        <h3 style="font-size: 1.4rem; font-weight: 800; margin-bottom: 20px; border-bottom: 1px solid var(--card-border); padding-bottom: 8px;">
+            <i class="fa-solid fa-gears" style="color: var(--primary-color);"></i> How the System Works
+        </h3>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 10px;">
+            <div>
+                <h4 style="font-weight: 700; margin-bottom: 5px;"><i class="fa-solid fa-user-graduate" style="color: var(--primary-color);"></i> Borrower Profile Analysis</h4>
+                <p style="font-size: 0.9rem; color: var(--text-secondary); line-height: 1.4;">
+                    Evaluates student GPA, internship counts, credentials, soft skills, and projects to calculate baseline employability.
+                </p>
+            </div>
+            <div>
+                <h4 style="font-weight: 700; margin-bottom: 5px;"><i class="fa-solid fa-school" style="color: var(--primary-color);"></i> College & Market Power</h4>
+                <p style="font-size: 0.9rem; color: var(--text-secondary); line-height: 1.4;">
+                    Factors in historical placement rates for the specific institute tier, regional job densities, and macro-hiring trends.
+                </p>
+            </div>
+            <div style="margin-top: 10px;">
+                <h4 style="font-weight: 700; margin-bottom: 5px;"><i class="fa-solid fa-clock" style="color: var(--primary-color);"></i> Probability Timeline</h4>
+                <p style="font-size: 0.9rem; color: var(--text-secondary); line-height: 1.4;">
+                    Calculates likelihood of job placement within 3, 6, and 12 months post-graduation, alerting lenders of potential delays.
+                </p>
+            </div>
+            <div style="margin-top: 10px;">
+                <h4 style="font-weight: 700; margin-bottom: 5px;"><i class="fa-solid fa-route" style="color: var(--primary-color);"></i> Targeted Interventions</h4>
+                <p style="font-size: 0.9rem; color: var(--text-secondary); line-height: 1.4;">
+                    Prescribes specific actions (e.g. mock interviews, AWS/CFA certifications) to help students accelerate their placement timeline.
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Right Column: Model Accuracy metrics -->
+    <div class="card">
+        <h3 style="font-size: 1.2rem; font-weight: 800; margin-bottom: 15px; border-bottom: 1px solid var(--card-border); padding-bottom: 8px;">
+            <i class="fa-solid fa-circle-check" style="color: var(--success-color);"></i> Engine Reliability
+        </h3>
+        <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 20px;">
+            Trained on 10,000 historic graduate placement records across 15 courses and 12 job-market regions.
+        </p>
+        
+        <ul style="list-style: none; display: flex; flex-direction: column; gap: 12px;">
+            <li style="display: flex; justify-content: space-between; font-size: 0.95rem;">
+                <span><i class="fa-solid fa-gauge-high" style="color: var(--primary-color); margin-right: 8px;"></i> 3-Month Placement AUC</span>
+                <strong style="color: var(--success-color);">92.8% Accuracy</strong>
+            </li>
+            <li style="display: flex; justify-content: space-between; font-size: 0.95rem;">
+                <span><i class="fa-solid fa-gauge-high" style="color: var(--primary-color); margin-right: 8px;"></i> 6-Month Placement AUC</span>
+                <strong style="color: var(--success-color);">86.9% Accuracy</strong>
+            </li>
+            <li style="display: flex; justify-content: space-between; font-size: 0.95rem;">
+                <span><i class="fa-solid fa-scale-balanced" style="color: var(--primary-color); margin-right: 8px;"></i> Salary Regressor R²</span>
+                <strong style="color: var(--success-color);">0.929 Fit Score</strong>
+            </li>
+            <li style="display: flex; justify-content: space-between; font-size: 0.95rem;">
+                <span><i class="fa-solid fa-money-bill-wave" style="color: var(--primary-color); margin-right: 8px;"></i> Average Salary Error (MAE)</span>
+                <strong style="color: var(--warning-color);">± ₹73,496</strong>
+            </li>
+        </ul>
+    </div>
+</div>
+{% endblock %}

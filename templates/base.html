@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AI Placement Risk Portal{% endblock %}</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="{{ url_url_for_style if url_url_for_style else url_for('static', filename='style.css') }}">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js for analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    {% block head %}{% endblock %}
+</head>
+<body>
+    <header>
+        <div class="container navbar">
+            <a href="/" class="nav-brand">
+                <i class="fa-solid fa-graduation-cap"></i> EduLoan <span>AI Career Success</span>
+            </a>
+            <nav>
+                <ul class="nav-links">
+                    {% if session.get('user_id') %}
+                        {% if session.get('role') == 'student' %}
+                            <li><a href="/dashboard" class="nav-link {% if request.path == '/dashboard' %}active{% endif %}">Dashboard</a></li>
+                            <li><a href="/profile/new" class="nav-link {% if request.path == '/profile/new' %}active{% endif %}">New Assessment</a></li>
+                        {% elif session.get('role') == 'lender' %}
+                            <li><a href="/dashboard" class="nav-link {% if request.path == '/dashboard' %}active{% endif %}">Lender Dashboard</a></li>
+                        {% endif %}
+                        <li><span class="nav-link" style="color: var(--text-primary);"><i class="fa-solid fa-user"></i> {{ session.get('username') }} ({{ session.get('role') | capitalize }})</span></li>
+                        <li><a href="/logout" class="btn-nav-action" style="background: rgba(255,255,255,0.05); border: 1px solid var(--card-border);"><i class="fa-solid fa-right-from-bracket"></i> Logout</a></li>
+                    {% else %}
+                        <li><a href="/login" class="nav-link {% if request.path == '/login' %}active{% endif %}">Login</a></li>
+                        <li><a href="/register" class="btn-nav-action"><i class="fa-solid fa-user-plus"></i> Register</a></li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="flash-message flash-{{ category if category != 'error' else 'danger' }}">
+                            <span>{{ message }}</span>
+                            <span class="flash-close" onclick="this.parentElement.remove()">&times;</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 EduLoan AI Placement Risk Modeling System. For support planning and risk visualization. All rights reserved.</p>
+        </div>
+    </footer>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>
